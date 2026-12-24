@@ -1,9 +1,6 @@
 import torch
 
 from defect_detection.core.features import FeatureExtractor
-from helpers import not_written_yet
-
-pytestmark = not_written_yet
 
 
 def test_output_shape():
