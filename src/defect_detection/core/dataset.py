@@ -1,5 +1,7 @@
+import torch
+from PIL import Image
+from torchvision.transforms import v2
 from pathlib import Path
-
 from torch.utils.data import Dataset
 
 
@@ -27,11 +29,36 @@ class MVTecDataset(Dataset):
             resize_size: side length after the resize.
             image_size: side length after the centre crop, called S below.
         """
-        raise NotImplementedError
+        self.root = root
+        self.category = category
+        self.split = split
+        self.resize_size = resize_size
+        self.image_size = image_size
+
+        folder = root / category / split
+        self.items = sorted(folder.glob("*/*.png"))
+
+        self.image_transform = v2.Compose(
+            [
+                v2.ToImage(),
+                v2.Resize(resize_size),
+                v2.CenterCrop(image_size),
+                v2.ToDtype(torch.float32, scale=True),
+                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+            ]
+        )
+        self.mask_transform = v2.Compose(
+            [
+                v2.ToImage(),
+                v2.Resize(resize_size, interpolation=v2.InterpolationMode.NEAREST),
+                v2.CenterCrop(image_size),
+                v2.ToDtype(torch.float32, scale=True),
+            ]
+        )
 
     def __len__(self) -> int:
         """Return the number of images in this split."""
-        raise NotImplementedError
+        return len(self.items)
 
     def __getitem__(self, index: int) -> dict:
         """Return one sample.
@@ -43,4 +70,15 @@ class MVTecDataset(Dataset):
                 "mask":  float tensor (1, S, S), 1 on defect pixels, all 0 if good
                 "path":  str, path of the image file
         """
-        raise NotImplementedError
+        item = self.items[index]
+        label = 0 if item.parent.name == "good" else 1
+        if label == 0:
+            mask = torch.zeros(1, self.image_size, self.image_size)
+        else:
+            name = f"{item.stem}_mask.png"
+            mask_path = self.root / self.category / "ground_truth" / item.parent.name / name
+            mask = Image.open(mask_path).convert("L")
+            mask = self.mask_transform(mask)
+        image = Image.open(item).convert("RGB")
+        image = self.image_transform(image)
+        return {"image": image, "label": label, "mask": mask, "path": str(item)}

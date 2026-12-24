@@ -5,9 +5,6 @@ import pytest
 from PIL import Image
 
 from defect_detection.core.dataset import MVTecDataset
-from helpers import not_written_yet
-
-pytestmark = not_written_yet
 
 
 def save_image(path: Path, array: np.ndarray) -> None:
