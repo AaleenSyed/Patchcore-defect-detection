@@ -1,0 +1,12 @@
+# Private notes
+/CLAUDE.md
+/PLAN.md
+
+# Data and saved memory banks
+/data/
+/artifacts/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/

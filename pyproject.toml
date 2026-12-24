@@ -1,0 +1,50 @@
+[project]
+name = "defect-detection"
+version = "0.1.0"
+description = "PatchCore defect detection on MVTec AD, written from scratch in PyTorch"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.10",
+    "numpy>=2.0",
+    "pillow>=11.0",
+    "torch>=2.14",
+    "torchvision>=0.29",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.0"]
+app = ["gradio>=6.0"]
+baseline = ["anomalib>=2.9"]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+# Windows gets the CUDA build. Linux is only used for CI, so it gets the small CPU build.
+# macOS uses the normal PyPI build, which includes mps.
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cuda", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cuda", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
