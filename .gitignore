@@ -10,3 +10,7 @@
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Personal study notes
+docs/learning_guide.html
+docs/whats_next.html

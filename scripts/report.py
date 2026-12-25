@@ -11,6 +11,7 @@ from defect_detection.config import CATEGORIES
 RESULTS, ASSETS = Path("results"), Path("assets")
 METRICS = ["image_auroc", "pixel_auroc", "aupro"]
 RATIOS = [1.0, 0.1, 0.01]
+SEEDED = 0.1  # the bank size we ran with five seeds
 BLUE, ORANGE, INK, GREY, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e7e7e7"
 
 plt.rcParams.update(
@@ -42,42 +43,53 @@ def mean(rows: list[dict], key: str) -> float:
 
 
 def collect() -> dict[tuple[str, float], list[dict]]:
-    """Read every run. Keys are (method, coreset ratio), values are in CATEGORIES order."""
+    """Read every run. Keys are (method, coreset ratio), values are in CATEGORIES order.
+
+    Scores are means over the seeds. "low" and "high" are the range of image AUROC.
+    """
     runs = {}
-    for method, prefix, ratios in [("ours", "", RATIOS), ("anomalib", "anomalib_", [0.1])]:
+    for method, prefix, ratios in [("ours", "", RATIOS), ("anomalib", "anomalib_", [SEEDED])]:
         for ratio in ratios:
-            runs[method, ratio] = [
-                {"category": category, **result["metrics"], "bank_rows": result["bank_rows"]}
-                for category in CATEGORIES
-                for result in [load(f"{prefix}{category}_resnet18_{ratio}")]
-            ]
+            rows = runs[method, ratio] = []
+            for category in CATEGORIES:
+                name = f"{prefix}{category}_resnet18_{ratio}"
+                result = load(name)
+                seeds = [result["metrics"]]
+                if ratio == SEEDED:
+                    seeds = list(load(f"{name}_seeds").values())
+                image = [scores["image_auroc"] for scores in seeds]
+                rows.append(
+                    {"category": category, "bank_rows": result["bank_rows"], "seeds": len(seeds),
+                     "low": min(image), "high": max(image),
+                     **{metric: mean(seeds, metric) for metric in METRICS}}
+                )  # fmt: skip
     return runs
 
 
 def write_csv(runs: dict) -> None:
     with (RESULTS / "summary.csv").open("w", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow(["method", "coreset_ratio", "category", "bank_rows", *METRICS])
+        writer.writerow(["method", "coreset_ratio", "category", "bank_rows", "seeds", *METRICS])
         for (method, ratio), rows in runs.items():
             for row in rows:
                 scores = [f"{row[metric]:.4f}" for metric in METRICS]
-                writer.writerow([method, ratio, row["category"], row["bank_rows"], *scores])
+                about = [method, ratio, row["category"], row["bank_rows"], row["seeds"]]
+                writer.writerow([*about, *scores])
 
 
 def plot_categories(ours: list[dict], other: list[dict]) -> None:
-    """Image AUROC per category, ours next to anomalib."""
+    """Image AUROC per category. Dots are means, lines run from the worst to the best seed."""
     order = sorted(range(len(ours)), key=lambda i: ours[i]["image_auroc"])
     figure, axis = plt.subplots(figsize=(7.5, 5.4))
-    for y, i in enumerate(order):
-        pair = [ours[i]["image_auroc"], other[i]["image_auroc"]]
-        axis.plot(pair, [y, y], color="#c2c2c2", linewidth=2, zorder=1)
-    for rows, color, label, size in [(other, ORANGE, "anomalib", 90), (ours, BLUE, "ours", 60)]:
-        x = [rows[i]["image_auroc"] for i in order]
-        axis.scatter(x, range(len(order)), s=size, color=color, label=label,
-                     edgecolor="white", linewidth=1.5, zorder=2)  # fmt: skip
+    for rows, color, label, shift in [(ours, BLUE, "ours", 0.17), (other, ORANGE, "anomalib", -0.17)]:
+        y = [position + shift for position in range(len(order))]
+        axis.hlines(y, [rows[i]["low"] for i in order], [rows[i]["high"] for i in order],
+                    color=color, linewidth=2)  # fmt: skip
+        axis.scatter([rows[i]["image_auroc"] for i in order], y, s=42, color=color, label=label,
+                     edgecolor="white", linewidth=1, zorder=2)  # fmt: skip
     axis.set_yticks(range(len(order)), [ours[i]["category"] for i in order])
     axis.set_xlabel("Image AUROC (the axis does not start at 0)")
-    axis.set_title("Image AUROC by category, 10% coreset, ResNet18", loc="left", fontsize=12)
+    axis.set_title("Image AUROC by category: mean and range of 5 seeds", loc="left", fontsize=12)
     axis.grid(axis="y", visible=False)
     axis.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 0.02))
     figure.savefig(ASSETS / "auroc_by_category.png")
@@ -119,7 +131,14 @@ def print_tables(runs: dict, benchmark: dict) -> None:
     cells = [f"**{mean(rows, metric):.3f}**" for metric in METRICS for rows in (ours, other)]
     print(f"| **Mean** | {' | '.join(cells)} |\n")
 
-    print("| Bank kept | Image AUROC | Pixel AUROC | AUPRO | Time per image | Bank size |")
+    for method in ("ours", "anomalib"):  # how far the 15-category mean moves between seeds
+        files = [load(f"{'' if method == 'ours' else 'anomalib_'}{category}_resnet18_{SEEDED}_seeds")
+                 for category in CATEGORIES]  # fmt: skip
+        for metric in METRICS:
+            means = [mean([file[seed] for file in files], metric) for seed in files[0]]
+            print(f"{method} {metric}: {min(means):.4f} to {max(means):.4f}")
+
+    print("\n| Bank kept | Image AUROC | Pixel AUROC | AUPRO | Time per image | Bank size |")
     print("|---|---|---|---|---|---|")
     for ratio in RATIOS:
         rows = [row for row in benchmark["rows"] if row["coreset_ratio"] == ratio]

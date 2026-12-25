@@ -3,6 +3,7 @@
 Needs the baseline group: uv sync --group baseline
 """
 
+import numpy as np
 import torch
 from anomalib.models.image.patchcore.torch_model import PatchcoreModel
 from torch.utils.data import DataLoader
@@ -39,7 +40,9 @@ class AnomalibPatchCore:
 
 def main() -> None:
     for config in configs_from_args():
+        # anomalib's random projection uses NumPy's generator as well as PyTorch's.
         torch.manual_seed(config.seed)
+        np.random.seed(config.seed)
         model = AnomalibPatchCore(config)
         model.fit(make_loader(config, "train"))
         metrics = evaluate(model, make_loader(config, "test"), with_aupro=True)
