@@ -204,7 +204,7 @@ smaller of the two   0   1   2   1   0</pre>
 <p><code>grid/glue/008</code> is labelled defective, but its glue sits near the edge and the centre crop removes it completely. The model is asked to find something it cannot see. It is the only such photo out of 1,258, yet with seed 0 <code>grid</code> would score 0.978 without it, not 0.961. We kept it in the results, because removing awkward test photos after seeing the scores would be cheating.</p>
 <h3>Good heatmaps are harder than good scores</h3>
 <p><code>tile</code> and <code>wood</code> have the lowest AUPRO, 0.756 and 0.853, even though their image AUROC is close to 0.99. The model knows these products are broken, but it outlines the defect less precisely. anomalib shows the same pattern.</p>
-<p>These are starting points for the failure analysis in milestone 7. Good questions to ask of each photo: how many patches does the defect cover? What is under the hottest spot? Would a person spot it at 224 × 224?</p>
+<p>The README explains five mistakes on <code>pill</code> and <code>leather</code> in detail, with the patch distances for each.</p>
 </section>
 
 <section id="choices">
@@ -260,6 +260,9 @@ smaller of the two   0   1   2   1   0</pre>
 <tr><td><code>scripts/seeds.py</code>, <code>scripts/baseline_seeds.py</code></td><td>Repeat both versions with five seeds</td></tr>
 <tr><td><code>scripts/benchmark.py</code></td><td>Measures time per image and memory</td></tr>
 <tr><td><code>scripts/report.py</code></td><td>Makes <code>summary.csv</code>, the README table and the plots</td></tr>
+<tr><td><code>scripts/fit_demo.py</code></td><td>Builds the demo's banks and sets a pass/fail limit from held-out good photos</td></tr>
+<tr><td><code>scripts/failures.py</code></td><td>Scores and draws the five mistakes in the README's failure analysis</td></tr>
+<tr><td><code>app/demo.py</code></td><td>The Gradio demo: pick a category, click a photo, see the heatmap and score</td></tr>
 <tr><td><code>config.py</code>, <code>run.py</code>, <code>device.py</code>, <code>viz.py</code></td><td>Settings, shared helpers, GPU choice and pictures</td></tr></tbody></table></div>
 </section>
 
@@ -273,11 +276,14 @@ uv run python scripts/seeds.py --category all
 uv run python scripts/baseline.py --category all
 uv run python scripts/baseline_seeds.py --category all
 uv run python scripts/benchmark.py --category all --coreset-ratio 1.0 0.1 0.01
+uv run python scripts/fit_demo.py --category all
+uv run python scripts/failures.py
 uv run python scripts/report.py</pre>
 <p>To try one category, leave out the options: <code>uv run python scripts/fit.py</code> uses <code>bottle</code> and a 10% coreset. Plain <code>uv sync</code> is enough unless you want AUPRO or the comparison.</p>
+<p>To open the demo, fit its banks with <code>fit_demo.py</code>, then run <code>uv run --group app python app/demo.py</code>.</p>
 <h3>How we know the code is right</h3>
 <ul>
-<li>22 automatic tests run on made-up data, on this machine and on GitHub for every push. They include the toy example above, a mask alignment check and an AUROC check against counting every pair.</li>
+<li>23 automatic tests run on made-up data, on this machine and on GitHub for every push. They include the toy example above, a mask alignment check and an AUROC check against counting every pair.</li>
 <li>Our patch features are <strong>identical</strong> to anomalib's for the same input: the largest difference was 0.0.</li>
 <li>Every defective photo in all 15 categories was checked to load its own mask.</li>
 <li>CPU and GPU gave the same bottle distances to within 0.002.</li>
@@ -289,7 +295,7 @@ uv run python scripts/report.py</pre>
 <ul>
 <li><strong>Five seeds, but only for the 10% bank.</strong> The 1% bank was run once, so its small differences may be luck.</li>
 <li><strong>Ideal photos.</strong> MVTec AD has steady lighting and mostly aligned products. A real production line would be harder.</li>
-<li><strong>No yes-or-no decision yet.</strong> AUROC needs no threshold, but a demo does. The plan is to set it from held-out good photos, never from test labels.</li>
+<li><strong>A good AUROC is not yet a good yes-or-no decision.</strong> The demo needs a limit, set as the highest score among held-out good training photos, never from test labels. With one seed, it catches 1,015 of the 1,258 defective test photos and wrongly flags 37 of the 467 good ones. It is weakest on <code>leather</code>, where 14 of 32 good photos are flagged, and on <code>pill</code>, where 99 of 141 defects are missed.</li>
 <li><strong>Shared parts in the comparison.</strong> anomalib ran on our data loading and metric code. That isolates the method, but a mistake in those parts would affect both sides equally. AUPRO is anomalib's own code.</li>
 <li><strong>The coreset's benefit over random picking is unproven here.</strong> On <code>bottle</code>, a random 10% scored the same. We have not compared them on the harder categories.</li>
 <li><strong>Not tested on the Mac.</strong> The code chooses <code>mps</code> automatically, but it has only been run on Windows with CUDA, and on CPU.</li>
@@ -299,8 +305,7 @@ uv run python scripts/report.py</pre>
 </section>
 
 <section id="qa">
-<h2>Questions an interviewer may ask</h2>
-<p>Try to answer each one before opening it.</p>
+<h2>Common questions</h2>
 <div class="qa"><details><summary>Why not train a classifier?</summary><p>It would need many labelled defects of every type, and it could miss new ones. PatchCore only needs good photos, and flags anything unlike them.</p></details><details><summary>If nothing is trained, where does the knowledge come from?</summary><p>From two places. ResNet18 learned to describe images from ImageNet, and its weights stay frozen. The memory bank holds what good patches of this product look like.</p></details><details><summary>Why layer2 and layer3?</summary><p>Early layers only see small edges, and the last ones are coarse and tuned to ImageNet classes. The middle layers describe texture and shape while keeping position. layer2 adds detail and layer3 adds context.</p></details><details><summary>Why is there a min and then a max?</summary><p>The min finds the closest good patch, which answers “have I seen this before?” for one patch. The max finds the most unusual patch in the photo, because one bad spot is enough to make a product defective.</p></details><details><summary>How does the coreset work, and what does each step cost?</summary><p>It repeatedly keeps the patch farthest from everything kept so far. Each step only measures distances to the newest pick and takes the smaller of old and new, so one step costs one pass over the bank.</p></details><details><summary>Why does the network need eval mode if its weights are frozen?</summary><p>BatchNorm behaves differently in training mode: it uses the current batch&#x27;s statistics. Then the same photo would get different features depending on which photos share its batch.</p></details><details><summary>Why compare distances in chunks?</summary><p>The full distance table for 16 bottle photos against the full bank has about 2 billion entries, roughly 8 GB. Chunks keep only the smallest value per patch, so the result is the same with far less memory.</p></details><details><summary>Why AUROC and not accuracy?</summary><p>Accuracy needs a threshold, and the test set is unbalanced: 73% of the photos are defective, so always answering “defective” would already score 73%. AUROC measures the ranking and gives 0.5 for guessing.</p></details><details><summary>Why report AUPRO as well as pixel AUROC?</summary><p>Pixel AUROC counts pixels, so one large defect outweighs many small ones. AUPRO gives every defect equal weight. On tile the two are far apart: 0.934 and 0.756.</p></details><details><summary>How do you know your implementation is right?</summary><p>It reproduces anomalib on 15 categories with five seeds each, its features are identical for the same input, and the tests check small cases worked out by hand.</p></details><details><summary>What would you try next?</summary><p>Compare against random subsampling on hard categories, give the 1% bank several seeds too, try a larger input size for tiny defects, and avoid the centre crop so nothing near the edge is lost.</p></details></div>
 <h3>Credits</h3>
 <p class="note">Photos and masks: MVTec AD dataset, MVTec Software GmbH, licensed CC BY-NC-SA 4.0, which does not allow commercial use. Method: Roth et al., “Towards Total Recall in Industrial Anomaly Detection”. Comparison: anomalib, Apache License 2.0.</p>

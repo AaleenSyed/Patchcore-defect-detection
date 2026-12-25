@@ -147,6 +147,10 @@ def print_tables(runs: dict, benchmark: dict) -> None:
         print(f"| {ratio:.0%} | {' | '.join(cells)} | {speed} |")
     print(f"\nMachine: {benchmark['machine']}")
 
+    demo = [load(f"{category}_resnet18_{SEEDED}_demo") for category in CATEGORIES]
+    keys = ["good_flagged", "good_photos", "defective_flagged", "defective_photos"]
+    print("\nDemo limit:", {key: sum(row[key] for row in demo) for key in keys})
+
 
 def main() -> None:
     runs, benchmark = collect(), load("benchmark")

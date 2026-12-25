@@ -4,7 +4,8 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from torch.utils.data import DataLoader
+import torch
+from torch.utils.data import DataLoader, Subset, random_split
 
 from defect_detection.config import Config
 from defect_detection.core.dataset import MVTecDataset
@@ -21,8 +22,25 @@ def make_loader(config: Config, split: str) -> DataLoader:
     )
 
 
+def split_held_out(config: Config) -> tuple[Subset, Subset]:
+    """Split the good training photos: about 10% held out for the demo's limit, the rest for the bank."""
+    train = make_loader(config, "train").dataset
+    count = len(train) // 10
+    generator = torch.Generator().manual_seed(config.seed)
+    held_out, kept = random_split(train, [count, len(train) - count], generator)
+    return held_out, kept
+
+
 def bank_path(config: Config) -> Path:
     return Path("artifacts") / f"{config.name}.pt"
+
+
+def demo_bank_path(config: Config) -> Path:
+    return Path("artifacts") / f"{config.name}_demo.pt"
+
+
+def demo_result_path(config: Config) -> Path:
+    return Path("results") / f"{config.name}_demo.json"
 
 
 def load_model(config: Config) -> PatchCore:

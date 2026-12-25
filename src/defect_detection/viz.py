@@ -16,6 +16,23 @@ def to_displayable(image: torch.Tensor) -> np.ndarray:
     return image.clamp(0, 1).permute(1, 2, 0).numpy()
 
 
+def overlay_heatmap(image: np.ndarray, heatmap: np.ndarray, threshold: float) -> np.ndarray:
+    """Colour the parts of a photo that look unusual. Normal parts keep their own colours.
+
+    The scale is fixed by the threshold, not by the photo, so a good photo stays calm. Colour
+    starts at half the threshold and is strongest from 1.5 times the threshold.
+
+    Args:
+        image: (S, S, 3), from 0 to 1.
+        heatmap: (S, S).
+        threshold: image scores above this count as a defect.
+    """
+    strength = np.clip(heatmap / threshold - 0.5, 0, 1)[..., None]  # (S, S, 1)
+    color = plt.get_cmap("turbo")(strength[..., 0])[..., :3]  # (S, S, 3)
+    opacity = 0.7 * strength
+    return (1 - opacity) * image + opacity * color
+
+
 def plot_samples(dataset: MVTecDataset, path: Path, count: int = 4) -> None:
     """Save a figure of good and defective images, with the masks drawn in red."""
     good = [i for i, item in enumerate(dataset.items) if item.parent.name == "good"]
