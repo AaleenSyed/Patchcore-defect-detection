@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 0.9529317909852413,
+    "pixel_auroc": 0.9853577118620959,
+    "aupro": 0.9083714485168457
+  },
+  "bank_rows": 171696,
+  "config": {
+    "category": "capsule",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 1.0,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

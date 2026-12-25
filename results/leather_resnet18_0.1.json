@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 1.0,
+    "pixel_auroc": 0.9899413028414192,
+    "aupro": 0.9648545384407043
+  },
+  "bank_rows": 19208,
+  "config": {
+    "category": "leather",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 0.1,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

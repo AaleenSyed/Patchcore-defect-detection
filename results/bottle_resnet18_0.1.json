@@ -1,10 +1,10 @@
 {
   "metrics": {
     "image_auroc": 1.0,
-    "pixel_auroc": 0.978347096273304
+    "pixel_auroc": 0.978347096273304,
+    "aupro": 0.918120801448822
   },
   "bank_rows": 16385,
-  "test_images": 83,
   "config": {
     "category": "bottle",
     "data_root": "data",

@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import torch
 from torch.utils.data import DataLoader
 
@@ -26,15 +28,34 @@ def auroc(scores: torch.Tensor, labels: torch.Tensor) -> float:
     return pairs_won / (n_bad * n_good)
 
 
-def evaluate(model: PatchCore, loader: DataLoader) -> dict[str, float]:
+def aupro(heatmaps: torch.Tensor, masks: torch.Tensor) -> float:
+    """Like pixel AUROC, but every defect counts equally, however small it is.
+
+    Uses anomalib's version, with false positive rates up to 0.3.
+
+    Args:
+        heatmaps: (N, 1, S, S).
+        masks: (N, 1, S, S), 1 on defect pixels.
+    """
+    from anomalib.metrics import AUPRO  # only needed for the comparison
+
+    metric = AUPRO(fields=["anomaly_map", "gt_mask"])
+    metric.update(SimpleNamespace(anomaly_map=heatmaps[:, 0], gt_mask=masks[:, 0].int()))
+    return metric.compute().item()
+
+
+def evaluate(
+    model: PatchCore, loader: DataLoader, with_aupro: bool = False
+) -> dict[str, float]:
     """Compute metrics on a test set.
 
     Args:
         model: a fitted PatchCore.
         loader: yields batches from MVTecDataset, split "test".
+        with_aupro: also compute AUPRO. Needs the baseline dependency group.
 
     Returns:
-        dict with "image_auroc" and "pixel_auroc". AUPRO is added later.
+        dict with "image_auroc", "pixel_auroc" and maybe "aupro".
     """
     scores, labels, heatmaps, masks = [], [], [], []
     for batch in loader:
@@ -44,7 +65,11 @@ def evaluate(model: PatchCore, loader: DataLoader) -> dict[str, float]:
         labels.append(batch["label"])
         masks.append(batch["mask"])
 
-    return {
+    heatmaps, masks = torch.cat(heatmaps), torch.cat(masks)
+    metrics = {
         "image_auroc": auroc(torch.cat(scores), torch.cat(labels)),
-        "pixel_auroc": auroc(torch.cat(heatmaps).flatten(), torch.cat(masks).flatten()),
+        "pixel_auroc": auroc(heatmaps.flatten(), masks.flatten()),
     }
+    if with_aupro:
+        metrics["aupro"] = aupro(heatmaps, masks)
+    return metrics

@@ -2,6 +2,11 @@ import argparse
 from dataclasses import dataclass
 from pathlib import Path
 
+CATEGORIES = [
+    "bottle", "cable", "capsule", "carpet", "grid", "hazelnut", "leather", "metal_nut",
+    "pill", "screw", "tile", "toothbrush", "transistor", "wood", "zipper",
+]  # fmt: skip
+
 
 @dataclass(frozen=True)
 class Config:
@@ -24,10 +29,20 @@ class Config:
         return f"{self.category}_{self.backbone}_{self.coreset_ratio}"
 
 
-def config_from_args() -> Config:
-    """Read the settings that change between runs from the command line."""
+def configs_from_args() -> list[Config]:
+    """Read the command line. Returns one Config per category and coreset ratio."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--category", default=Config.category)
+    parser.add_argument(
+        "--category", nargs="+", default=["bottle"], choices=[*CATEGORIES, "all"]
+    )
     parser.add_argument("--backbone", default=Config.backbone)
-    parser.add_argument("--coreset-ratio", type=float, default=Config.coreset_ratio)
-    return Config(**vars(parser.parse_args()))
+    parser.add_argument(
+        "--coreset-ratio", nargs="+", type=float, default=[Config.coreset_ratio]
+    )
+    args = parser.parse_args()
+    categories = CATEGORIES if "all" in args.category else args.category
+    return [
+        Config(category=category, backbone=args.backbone, coreset_ratio=ratio)
+        for category in categories
+        for ratio in args.coreset_ratio
+    ]

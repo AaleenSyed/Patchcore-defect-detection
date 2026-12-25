@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 0.983044733044733,
+    "pixel_auroc": 0.933250283419458,
+    "aupro": 0.7558214664459229
+  },
+  "bank_rows": 18032,
+  "config": {
+    "category": "tile",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 0.1,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

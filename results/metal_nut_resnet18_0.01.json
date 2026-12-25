@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 0.9975562072336266,
+    "pixel_auroc": 0.9776410312354739,
+    "aupro": 0.9103913903236389
+  },
+  "bank_rows": 1724,
+  "config": {
+    "category": "metal_nut",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 0.01,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

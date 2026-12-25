@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 0.9429896344789962,
+    "pixel_auroc": 0.9693841183605891,
+    "aupro": 0.9234630465507507
+  },
+  "bank_rows": 20932,
+  "config": {
+    "category": "pill",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 0.1,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

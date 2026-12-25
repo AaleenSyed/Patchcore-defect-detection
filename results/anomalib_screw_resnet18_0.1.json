@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 0.9645419143267063,
+    "pixel_auroc": 0.9918685653981117,
+    "aupro": 0.9615417122840881
+  },
+  "bank_rows": 25088,
+  "config": {
+    "category": "screw",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 0.1,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

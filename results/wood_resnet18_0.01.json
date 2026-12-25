@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 0.9859649122807017,
+    "pixel_auroc": 0.9269962444548054,
+    "aupro": 0.8499447107315063
+  },
+  "bank_rows": 1936,
+  "config": {
+    "category": "wood",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 0.01,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

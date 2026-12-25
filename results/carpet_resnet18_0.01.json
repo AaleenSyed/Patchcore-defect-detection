@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "image_auroc": 0.9815409309791332,
+    "pixel_auroc": 0.9871546413388934,
+    "aupro": 0.9372949004173279
+  },
+  "bank_rows": 2195,
+  "config": {
+    "category": "carpet",
+    "data_root": "data",
+    "backbone": "resnet18",
+    "resize_size": 256,
+    "image_size": 224,
+    "coreset_ratio": 0.01,
+    "blur_sigma": 4.0,
+    "batch_size": 16,
+    "num_workers": 0,
+    "seed": 0
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "torch": "2.16.0+cu132"
+  },
+  "rows": [
+    {
+      "category": "bottle",
+      "coreset_ratio": 1.0,
+      "bank_mb": 251.682816,
+      "median_ms": 33.32920000048034,
+      "peak_gpu_mb": 1044.035072
+    },
+    {
+      "category": "bottle",
+      "coreset_ratio": 0.1,
+      "bank_mb": 25.16736,
+      "median_ms": 6.513899999845307,
+      "peak_gpu_mb": 125.151232
+    },
+    {
+      "category": "bottle",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.515968,
+      "median_ms": 2.9300999995029997,
+      "peak_gpu_mb": 33.483264
+    },
+    {
+      "category": "cable",
+      "coreset_ratio": 1.0,
+      "bank_mb": 269.746176,
+      "median_ms": 35.45384999961243,
+      "peak_gpu_mb": 1115.749376
+    },
+    {
+      "category": "cable",
+      "coreset_ratio": 0.1,
+      "bank_mb": 26.973696,
+      "median_ms": 5.3624000001946115,
+      "peak_gpu_mb": 132.461056
+    },
+    {
+      "category": "cable",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.697216,
+      "median_ms": 2.9122000005372684,
+      "peak_gpu_mb": 34.21696
+    },
+    {
+      "category": "capsule",
+      "coreset_ratio": 1.0,
+      "bank_mb": 263.725056,
+      "median_ms": 34.86444999998639,
+      "peak_gpu_mb": 1090.563584
+    },
+    {
+      "category": "capsule",
+      "coreset_ratio": 0.1,
+      "bank_mb": 26.371584,
+      "median_ms": 4.929050000100688,
+      "peak_gpu_mb": 130.024448
+    },
+    {
+      "category": "capsule",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.635776,
+      "median_ms": 3.274249999776657,
+      "peak_gpu_mb": 33.968128
+    },
+    {
+      "category": "carpet",
+      "coreset_ratio": 1.0,
+      "bank_mb": 337.18272,
+      "median_ms": 43.52994999862858,
+      "peak_gpu_mb": 1387.83744
+    },
+    {
+      "category": "carpet",
+      "coreset_ratio": 0.1,
+      "bank_mb": 33.718272,
+      "median_ms": 5.8211499999742955,
+      "peak_gpu_mb": 159.754752
+    },
+    {
+      "category": "carpet",
+      "coreset_ratio": 0.01,
+      "bank_mb": 3.37152,
+      "median_ms": 3.101099999184953,
+      "peak_gpu_mb": 36.94592
+    },
+    {
+      "category": "grid",
+      "coreset_ratio": 1.0,
+      "bank_mb": 317.915136,
+      "median_ms": 41.15070000079868,
+      "peak_gpu_mb": 1309.863936
+    },
+    {
+      "category": "grid",
+      "coreset_ratio": 0.1,
+      "bank_mb": 31.790592,
+      "median_ms": 8.114600000226346,
+      "peak_gpu_mb": 151.954432
+    },
+    {
+      "category": "grid",
+      "coreset_ratio": 0.01,
+      "bank_mb": 3.177984,
+      "median_ms": 3.046550000362913,
+      "peak_gpu_mb": 36.16256
+    },
+    {
+      "category": "hazelnut",
+      "coreset_ratio": 1.0,
+      "bank_mb": 470.851584,
+      "median_ms": 59.99100000008184,
+      "peak_gpu_mb": 1928.778752
+    },
+    {
+      "category": "hazelnut",
+      "coreset_ratio": 0.1,
+      "bank_mb": 47.084544,
+      "median_ms": 8.655800000269664,
+      "peak_gpu_mb": 213.846528
+    },
+    {
+      "category": "hazelnut",
+      "coreset_ratio": 0.01,
+      "bank_mb": 4.70784,
+      "median_ms": 2.7663499995469465,
+      "peak_gpu_mb": 42.353664
+    },
+    {
+      "category": "leather",
+      "coreset_ratio": 1.0,
+      "bank_mb": 295.03488,
+      "median_ms": 38.73805000057473,
+      "peak_gpu_mb": 1217.270784
+    },
+    {
+      "category": "leather",
+      "coreset_ratio": 0.1,
+      "bank_mb": 29.503488,
+      "median_ms": 7.296349999705853,
+      "peak_gpu_mb": 142.698496
+    },
+    {
+      "category": "leather",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.94912,
+      "median_ms": 5.345500000657921,
+      "peak_gpu_mb": 35.23584
+    },
+    {
+      "category": "metal_nut",
+      "coreset_ratio": 1.0,
+      "bank_mb": 264.92928,
+      "median_ms": 34.82654999970691,
+      "peak_gpu_mb": 1096.216576
+    },
+    {
+      "category": "metal_nut",
+      "coreset_ratio": 0.1,
+      "bank_mb": 26.492928,
+      "median_ms": 5.394700000579178,
+      "peak_gpu_mb": 130.514944
+    },
+    {
+      "category": "metal_nut",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.648064,
+      "median_ms": 2.9772500001854496,
+      "peak_gpu_mb": 34.017792
+    },
+    {
+      "category": "pill",
+      "coreset_ratio": 1.0,
+      "bank_mb": 321.527808,
+      "median_ms": 41.85645000052318,
+      "peak_gpu_mb": 1324.484096
+    },
+    {
+      "category": "pill",
+      "coreset_ratio": 0.1,
+      "bank_mb": 32.151552,
+      "median_ms": 6.8397999993976555,
+      "peak_gpu_mb": 153.415168
+    },
+    {
+      "category": "pill",
+      "coreset_ratio": 0.01,
+      "bank_mb": 3.214848,
+      "median_ms": 3.239949999624514,
+      "peak_gpu_mb": 36.311552
+    },
+    {
+      "category": "screw",
+      "coreset_ratio": 1.0,
+      "bank_mb": 385.35168,
+      "median_ms": 49.38745000072231,
+      "peak_gpu_mb": 1582.7712
+    },
+    {
+      "category": "screw",
+      "coreset_ratio": 0.1,
+      "bank_mb": 38.535168,
+      "median_ms": 8.330300000125135,
+      "peak_gpu_mb": 179.248128
+    },
+    {
+      "category": "screw",
+      "coreset_ratio": 0.01,
+      "bank_mb": 3.852288,
+      "median_ms": 2.54294999922422,
+      "peak_gpu_mb": 39.056896
+    },
+    {
+      "category": "tile",
+      "coreset_ratio": 1.0,
+      "bank_mb": 276.97152,
+      "median_ms": 36.528150000776805,
+      "peak_gpu_mb": 1144.170496
+    },
+    {
+      "category": "tile",
+      "coreset_ratio": 0.1,
+      "bank_mb": 27.697152,
+      "median_ms": 7.164950000515091,
+      "peak_gpu_mb": 135.38816
+    },
+    {
+      "category": "tile",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.769408,
+      "median_ms": 5.312250001225038,
+      "peak_gpu_mb": 34.509312
+    },
+    {
+      "category": "toothbrush",
+      "coreset_ratio": 1.0,
+      "bank_mb": 72.25344,
+      "median_ms": 10.298750000401924,
+      "peak_gpu_mb": 315.70176
+    },
+    {
+      "category": "toothbrush",
+      "coreset_ratio": 0.1,
+      "bank_mb": 7.225344,
+      "median_ms": 3.2701000000088243,
+      "peak_gpu_mb": 53.206528
+    },
+    {
+      "category": "toothbrush",
+      "coreset_ratio": 0.01,
+      "bank_mb": 0.72192,
+      "median_ms": 3.419299999222858,
+      "peak_gpu_mb": 26.223104
+    },
+    {
+      "category": "transistor",
+      "coreset_ratio": 1.0,
+      "bank_mb": 256.499712,
+      "median_ms": 33.865650000734604,
+      "peak_gpu_mb": 1061.323776
+    },
+    {
+      "category": "transistor",
+      "coreset_ratio": 0.1,
+      "bank_mb": 25.649664,
+      "median_ms": 5.1913500001319335,
+      "peak_gpu_mb": 127.102464
+    },
+    {
+      "category": "transistor",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.563584,
+      "median_ms": 4.908650000288617,
+      "peak_gpu_mb": 33.676288
+    },
+    {
+      "category": "wood",
+      "coreset_ratio": 1.0,
+      "bank_mb": 297.443328,
+      "median_ms": 39.450549999855866,
+      "peak_gpu_mb": 1227.017216
+    },
+    {
+      "category": "wood",
+      "coreset_ratio": 0.1,
+      "bank_mb": 29.743104,
+      "median_ms": 5.520599998817488,
+      "peak_gpu_mb": 143.668224
+    },
+    {
+      "category": "wood",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.973696,
+      "median_ms": 2.761599999757891,
+      "peak_gpu_mb": 35.33568
+    },
+    {
+      "category": "zipper",
+      "coreset_ratio": 1.0,
+      "bank_mb": 289.01376,
+      "median_ms": 38.00325000065641,
+      "peak_gpu_mb": 1192.90368
+    },
+    {
+      "category": "zipper",
+      "coreset_ratio": 0.1,
+      "bank_mb": 28.901376,
+      "median_ms": 5.607449999843084,
+      "peak_gpu_mb": 140.261376
+    },
+    {
+      "category": "zipper",
+      "coreset_ratio": 0.01,
+      "bank_mb": 2.889216,
+      "median_ms": 3.1795499999134336,
+      "peak_gpu_mb": 34.994176
+    }
+  ]
+}
