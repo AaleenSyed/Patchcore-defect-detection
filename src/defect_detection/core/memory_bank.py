@@ -36,4 +36,15 @@ def coreset_subsample(bank: torch.Tensor, ratio: float, seed: int) -> torch.Tens
     Returns:
         (M, C), where M = int(N * ratio). Every row is a row of bank.
     """
-    raise NotImplementedError
+    count = int(len(bank) * ratio)
+    generator = torch.Generator().manual_seed(seed)
+    newest = torch.randint(len(bank), (1,), generator=generator).item()
+
+    kept = [newest]
+    nearest = (bank - bank[newest]).norm(dim=1)  # (N,), distance to the nearest kept row
+    while len(kept) < count:
+        newest = nearest.argmax().item()
+        kept.append(newest)
+        distance = (bank - bank[newest]).norm(dim=1)  # (N,)
+        nearest = torch.minimum(nearest, distance)
+    return bank[kept]

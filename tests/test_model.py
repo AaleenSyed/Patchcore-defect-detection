@@ -11,7 +11,7 @@ def test_save_then_load_gives_the_same_prediction(tmp_path: Path):
     train = [{"image": image} for image in torch.rand(4, 3, 32, 32)]
     images = torch.rand(2, 3, 32, 32)
 
-    model = PatchCore(TinyExtractor(), coreset_ratio=1.0)
+    model = PatchCore(TinyExtractor(), coreset_ratio=0.5)
     model.fit(DataLoader(train, batch_size=2))
     scores, heatmaps = model.predict(images)
     assert scores.shape == (2,)

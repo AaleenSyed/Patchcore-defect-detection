@@ -12,7 +12,7 @@ class Config:
     backbone: str = "resnet18"
     resize_size: int = 256
     image_size: int = 224
-    coreset_ratio: float = 1.0
+    coreset_ratio: float = 0.1
     blur_sigma: float = 4.0
     batch_size: int = 16
     num_workers: int = 0

@@ -2,9 +2,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from defect_detection.core.memory_bank import build_memory_bank, coreset_subsample
-from helpers import TinyExtractor, not_written_yet
-
-pytestmark = not_written_yet
+from helpers import TinyExtractor
 
 
 def test_bank_holds_every_patch_of_every_image():

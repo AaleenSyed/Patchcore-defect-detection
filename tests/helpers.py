@@ -1,11 +1,5 @@
-import pytest
 import torch
 from torch import nn
-
-# Unwritten code raises NotImplementedError: the test is an expected failure (xfail).
-# Once the code is written, a correct answer shows as XPASS and a wrong one as FAILED.
-# Remove this mark from a test file when its milestone is done.
-not_written_yet = pytest.mark.xfail(raises=NotImplementedError, reason="not written yet")
 
 
 class TinyExtractor(nn.Module):
