@@ -1,9 +1,6 @@
 import torch
 
 from defect_detection.core.scoring import anomaly_map, image_score, patch_distances
-from helpers import not_written_yet
-
-pytestmark = not_written_yet
 
 BANK = torch.tensor([[2.0, 0.0], [0.0, 0.0]])
 PATCHES = torch.tensor([[[2.0, 0.0], [0.0, 0.0], [2.0, 1.0], [0.0, 2.0]]])

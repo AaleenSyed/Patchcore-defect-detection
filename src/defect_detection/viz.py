@@ -40,6 +40,34 @@ def plot_samples(dataset: MVTecDataset, path: Path, count: int = 4) -> None:
     plt.close(figure)
 
 
+def plot_heatmaps(samples: list[dict], heatmaps: torch.Tensor, path: Path) -> None:
+    """Save a figure with three rows: image, true mask, heatmap.
+
+    Args:
+        samples: items from MVTecDataset.
+        heatmaps: (len(samples), 1, S, S). All share one colour scale.
+        path: where to save the figure.
+    """
+    heatmaps = heatmaps.cpu()
+    low, high = heatmaps.min().item(), heatmaps.max().item()
+
+    figure, axes = plt.subplots(3, len(samples), figsize=(2 * len(samples), 6.6))
+    for column, (sample, heatmap) in enumerate(zip(samples, heatmaps)):
+        image, mask = to_displayable(sample["image"]), sample["mask"][0].numpy()
+        file = Path(sample["path"])
+        axes[0, column].set_title(f"{file.parent.name}\n{file.name}", fontsize=9)
+        for row in range(3):
+            axes[row, column].imshow(image)
+        axes[1, column].imshow(np.ma.masked_equal(mask, 0), cmap="autumn", alpha=0.6)
+        axes[2, column].imshow(heatmap[0], cmap="jet", vmin=low, vmax=high, alpha=0.5)
+    for axis in axes.flat:
+        axis.axis("off")
+    figure.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, dpi=120)
+    plt.close(figure)
+
+
 if __name__ == "__main__":
     plot_samples(
         MVTecDataset(Path("data"), "bottle", "test"), Path("artifacts/bottle_samples.png")

@@ -16,7 +16,13 @@ def build_memory_bank(
     Returns:
         (N, C), where N = number of images x P.
     """
-    raise NotImplementedError
+    extractor.to(device)
+    rows = []
+    for batch in loader:
+        images = batch["image"].to(device)
+        features = extractor(images)  # (B, P, C)
+        rows.append(features.flatten(0, 1))  # (B * P, C)
+    return torch.cat(rows, dim=0)
 
 
 def coreset_subsample(bank: torch.Tensor, ratio: float, seed: int) -> torch.Tensor:
